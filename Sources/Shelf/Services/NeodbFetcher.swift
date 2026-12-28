@@ -22,10 +22,10 @@ enum FetchError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .invalidISBN: return "ISBN 位数不对，需要 10 位或 13 位数字"
-        case .notFound: return "NeoDB 上没有这本书的记录，可以直接手填"
-        case .blocked: return "NeoDB 暂时限制了请求，稍后再试或直接手填"
+        case .notFound: return "NeoDB 和豆瓣上都没有这本书的记录，可以直接手填"
+        case .blocked: return "NeoDB 或豆瓣限制了请求，稍后再试或直接手填"
         case .network(let m): return "网络错误：\(m)"
-        case .parseFailed: return "NeoDB 返回的数据解析失败"
+        case .parseFailed: return "返回的数据解析失败"
         }
     }
 }

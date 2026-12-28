@@ -58,7 +58,7 @@ final class BookEditorModel: ObservableObject, Identifiable {
         sourceURL = nil
 
         do {
-            let fetched = try await NeodbFetcher.shared.fetch(isbn: isbnQuery)
+            let fetched = try await BookInfoFetcher.fetch(isbn: isbnQuery)
             let filled = apply(fetched)
             if filled.isEmpty {
                 message = "抓到了数据，但表单里这些字段都已有内容，没有覆盖"
@@ -67,7 +67,7 @@ final class BookEditorModel: ObservableObject, Identifiable {
             }
             messageIsError = false
             sourceURL = fetched.detailURL.flatMap(URL.init(string:))
-            // ISBN 保持你输入的原样，不用 NeoDB 回传的 13 位
+            // ISBN 保持你输入的原样，不用接口回传的 13 位
             if draft.isbn.trimmed.isEmpty {
                 draft.isbn = isbnQuery.uppercased().filter { $0.isNumber || $0 == "X" }
             }

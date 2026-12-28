@@ -85,13 +85,13 @@ struct BookEditorView: View {
                         .font(.system(size: 11))
                         .foregroundStyle(vm.messageIsError ? Color.red : Color.secondary)
                     if let url = vm.sourceURL {
-                        Link("在 NeoDB 查看", destination: url)
+                        Link("查看来源", destination: url)
                             .font(.system(size: 11))
                     }
                 }
                 .padding(.leading, 2)
             } else {
-                Text("10 位或 13 位数字都行。数据来自 NeoDB，抓到的内容只是预填，全部可以改。")
+                Text("10 位或 13 位数字都行。先查 NeoDB，查不到再查豆瓣；抓到的内容只是预填，全部可以改。")
                     .font(.system(size: 11))
                     .foregroundStyle(.tertiary)
                     .padding(.leading, 2)
