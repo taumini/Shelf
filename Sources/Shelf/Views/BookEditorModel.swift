@@ -13,6 +13,7 @@ final class BookEditorModel: ObservableObject, Identifiable {
     @Published var isFetching = false
     @Published var message: String?
     @Published var messageIsError = false
+    @Published var sourceURL: URL?
     @Published var showAdvanced = false
     @Published var tagInput = ""
 
@@ -41,8 +42,8 @@ final class BookEditorModel: ObservableObject, Identifiable {
     // MARK: - 抓取
 
     var canQuery: Bool {
-        let digits = isbnQuery.filter { $0.isNumber }
-        return (digits.count == 10 || digits.count == 13) && !isFetching
+        let cleaned = isbnQuery.uppercased().filter { $0.isNumber || $0 == "X" }
+        return (cleaned.count == 10 || cleaned.count == 13) && !isFetching
     }
 
     func queryISBN() async {
@@ -54,9 +55,10 @@ final class BookEditorModel: ObservableObject, Identifiable {
 
         isFetching = true
         message = nil
+        sourceURL = nil
 
         do {
-            let fetched = try await DoubanFetcher.shared.fetch(isbn: isbnQuery)
+            let fetched = try await NeodbFetcher.shared.fetch(isbn: isbnQuery)
             let filled = apply(fetched)
             if filled.isEmpty {
                 message = "抓到了数据，但表单里这些字段都已有内容，没有覆盖"
@@ -64,9 +66,10 @@ final class BookEditorModel: ObservableObject, Identifiable {
                 message = "已补全：\(filled.joined(separator: "、"))，都可以再改"
             }
             messageIsError = false
-            // ISBN 保持你输入的原样，不用豆瓣回传的 13 位
+            sourceURL = fetched.detailURL.flatMap(URL.init(string:))
+            // ISBN 保持你输入的原样，不用 NeoDB 回传的 13 位
             if draft.isbn.trimmed.isEmpty {
-                draft.isbn = isbnQuery.filter { $0.isNumber }
+                draft.isbn = isbnQuery.uppercased().filter { $0.isNumber || $0 == "X" }
             }
         } catch {
             message = error.localizedDescription

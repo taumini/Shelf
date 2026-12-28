@@ -67,7 +67,7 @@ struct BookEditorView: View {
                             ProgressView().controlSize(.small).scaleEffect(0.7)
                                 .frame(width: 12, height: 12)
                         }
-                        Text(vm.isFetching ? "查询中" : "从豆瓣查询")
+                        Text(vm.isFetching ? "查询中" : "从 NeoDB 查询")
                             .font(.system(size: 12))
                     }
                     .padding(.horizontal, 10)
@@ -80,12 +80,18 @@ struct BookEditorView: View {
             }
 
             if let msg = vm.message {
-                Text(msg)
-                    .font(.system(size: 11))
-                    .foregroundStyle(vm.messageIsError ? Color.red : Color.secondary)
-                    .padding(.leading, 2)
+                HStack(spacing: 8) {
+                    Text(msg)
+                        .font(.system(size: 11))
+                        .foregroundStyle(vm.messageIsError ? Color.red : Color.secondary)
+                    if let url = vm.sourceURL {
+                        Link("在 NeoDB 查看", destination: url)
+                            .font(.system(size: 11))
+                    }
+                }
+                .padding(.leading, 2)
             } else {
-                Text("10 位或 13 位数字都行。抓到的内容只是预填，全部可以改。")
+                Text("10 位或 13 位数字都行。数据来自 NeoDB，抓到的内容只是预填，全部可以改。")
                     .font(.system(size: 11))
                     .foregroundStyle(.tertiary)
                     .padding(.leading, 2)

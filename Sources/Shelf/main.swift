@@ -71,7 +71,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             Task {
                 print("== fetch \(isbn)")
                 do {
-                    let r = try await DoubanFetcher.shared.fetch(isbn: isbn)
+                    let r = try await NeodbFetcher.shared.fetch(isbn: isbn)
                     print("title:      \(r.title ?? "-")")
                     print("authors:    \(r.authors)")
                     print("translators:\(r.translators)")
