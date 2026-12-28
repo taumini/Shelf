@@ -32,7 +32,7 @@ bash build.sh
 - `covers/`：封面缓存
 - `backups/`：自动备份
 
-应用不联网同步数据，也不收集任何遥测信息；仅在使用 ISBN 抓取功能时访问 NeoDB 的公开 API，NeoDB 查不到时访问豆瓣图书页面。书目数据主要来自 NeoDB（https://neodb.social），抓取后界面会给出对应条目的来源链接。
+应用不联网同步数据，也不收集任何遥测信息；仅在使用 ISBN 抓取功能时访问 [NeoDB](https://neodb.social) 的公开 API，NeoDB 查不到时访问豆瓣图书页面。书目数据主要来自 NeoDB，抓取后界面会给出对应条目的来源链接。
 
 ## 目录结构
 
