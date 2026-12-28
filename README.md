@@ -47,3 +47,8 @@ Resources/    图标与 Info.plist
 build.sh      构建与打包
 make-dmg.sh   生成 DMG
 ```
+
+## 许可证
+
+[MIT](LICENSE)
+
