@@ -10,6 +10,7 @@ macOS 本地图书管理应用：记录藏书、从 NeoDB 抓取书目信息与�
 - 筛选与搜索：全部图书、阅读状态、标签、语言等
 - 导出数据，以及 `.shelfbackup` 整库备份 / 恢复（合并或覆盖），自动备份滚动保留 10 份
 - 借阅 / 到期提醒
+- 设置页可开关「自动更新」（启动时检查一次 GitHub Releases），也可手动检查更新并在应用内下载、安装并重启
 
 ## 系统要求
 
@@ -32,7 +33,7 @@ bash build.sh
 - `covers/`：封面缓存
 - `backups/`：自动备份
 
-应用不联网同步数据，也不收集任何遥测信息；仅在使用 ISBN 抓取功能时访问 [NeoDB](https://neodb.social) 的公开 API，NeoDB 查不到时访问豆瓣图书页面。书目数据主要来自 NeoDB，抓取后界面会给出对应条目的来源链接。
+应用不联网同步数据，也不收集任何遥测信息；仅在检查更新时访问 GitHub Releases API，使用 ISBN 抓取功能时访问 [NeoDB](https://neodb.social) 的公开 API，NeoDB 查不到时访问豆瓣图书页面。书目数据主要来自 NeoDB，抓取后界面会给出对应条目的来源链接。
 
 ## 目录结构
 
@@ -40,7 +41,7 @@ bash build.sh
 Sources/Shelf/
   App/        应用状态与模型
   Models/     数据模型、排序、存储
-  Services/   NeoDB / 豆瓣抓取、封面、备份、导出、提醒
+  Services/   NeoDB / 豆瓣抓取、封面、备份、导出、提醒、更新
   Utils/      HTML 解析（豆瓣备用源）
   Views/      SwiftUI 界面
 Resources/    图标与 Info.plist

@@ -2,15 +2,33 @@ import AppKit
 import SwiftUI
 
 @MainActor
-final class AppDelegate: NSObject, NSApplicationDelegate {
+final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 
     private var window: NSWindow?
+    private var settingsWindow: NSWindow?
+    private var updateWindow: NSWindow?
     private let model = AppModel.shared
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         buildMenu()
         makeWindow()
         openDebugEditorIfNeeded()
+
+        Updater.shared.onUpdateFound = { [weak self] info in self?.showUpdatePrompt(info) }
+        let env = ProcessInfo.processInfo.environment
+        // 调试入口会很快退出或自己开窗，不参与自动检查
+        let isDebugRun = env.keys.contains { $0.hasPrefix("SHELF_DEBUG_") }
+        if !isDebugRun {
+            // Shelf 不常驻：启动 3 秒后检查一次就够了，不做定时轮询
+            DispatchQueue.main.asyncAfter(deadline: .now() + 3) {
+                Task { @MainActor in Updater.shared.autoCheckOnLaunch() }
+            }
+        }
+        if env["SHELF_DEBUG_SETTINGS"] == "1" || CommandLine.arguments.contains("--settings") {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { [weak self] in
+                self?.openSettings()
+            }
+        }
     }
 
     /// 调试用：用环境变量直接打开编辑器，方便截图验证界面
@@ -151,6 +169,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         about.target = self
         appMenu.addItem(about)
         appMenu.addItem(.separator())
+        let settings = NSMenuItem(title: "设置…", action: #selector(openSettings), keyEquivalent: ",")
+        settings.target = self
+        appMenu.addItem(settings)
+        appMenu.addItem(.separator())
         appMenu.addItem(withTitle: "隐藏 Shelf", action: #selector(NSApplication.hide(_:)), keyEquivalent: "h")
         let hideOthers = NSMenuItem(title: "隐藏其他", action: #selector(NSApplication.hideOtherApplications(_:)), keyEquivalent: "h")
         hideOthers.keyEquivalentModifierMask = [.command, .option]
@@ -245,6 +267,60 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if ExportService.presentSavePanel(books: model.books) {
             model.showBanner("已导出 \(model.books.count) 本")
         }
+    }
+
+    @objc private func openSettings() {
+        if let window = settingsWindow, window.isVisible {
+            window.makeKeyAndOrderFront(nil)
+            NSApp.activate(ignoringOtherApps: true)
+            return
+        }
+        let root = SettingsView(updater: .shared)
+        let panel = NSWindow(
+            contentRect: NSRect(x: 0, y: 0, width: 410, height: 300),
+            styleMask: [.titled, .closable],
+            backing: .buffered,
+            defer: false
+        )
+        panel.title = "Shelf 设置"
+        panel.contentViewController = NSHostingController(rootView: root)
+        panel.delegate = self
+        panel.isReleasedWhenClosed = false
+        panel.center()
+        panel.makeKeyAndOrderFront(nil)
+        NSApp.activate(ignoringOtherApps: true)
+        settingsWindow = panel
+    }
+
+    private func showUpdatePrompt(_ info: UpdateInfo) {
+        if let window = updateWindow, window.isVisible {
+            window.makeKeyAndOrderFront(nil)
+            NSApp.activate(ignoringOtherApps: true)
+            return
+        }
+        let root = UpdatePromptView(updater: .shared, info: info) { [weak self] in
+            self?.updateWindow?.close()
+        }
+        let panel = NSWindow(
+            contentRect: NSRect(x: 0, y: 0, width: 400, height: 360),
+            styleMask: [.titled, .closable],
+            backing: .buffered,
+            defer: false
+        )
+        panel.title = "软件更新"
+        panel.contentViewController = NSHostingController(rootView: root)
+        panel.isReleasedWhenClosed = false
+        panel.delegate = self
+        panel.center()
+        panel.makeKeyAndOrderFront(nil)
+        NSApp.activate(ignoringOtherApps: true)
+        updateWindow = panel
+    }
+
+    func windowWillClose(_ notification: Notification) {
+        guard let window = notification.object as? NSWindow else { return }
+        if window === updateWindow { updateWindow = nil }
+        if window === settingsWindow { settingsWindow = nil }
     }
 
     @objc private func showAbout() {
